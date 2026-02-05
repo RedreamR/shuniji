@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
 group = 'org.example'
@@ -8,8 +9,30 @@ version = '1.0-SNAPSHOT'
 repositories {
     mavenCentral()
 }
-
-dependencies {
-    implementation fileTree(dir:'libs',includes: ['*.jar'])
+allprojects {
+    repositories {
+        //阿里云镜像
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven {
+            url "https://plugins.gradle.org/m2/"
+        }
+        mavenCentral()
+    }
+    java {
+        toolchain {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        }
+    }
 }
 
+dependencies {
+    implementation project(':core')
+    implementation project(":aoh2mp")
+}
+
+shadowJar {
+    archiveBaseName.set('shuniji')
+    archiveClassifier.set('')
+    archiveVersion.set('')
+    mergeServiceFiles() // 这是一个常用的快捷方式，用于合并 META-INF/services/ 下的文件
+}

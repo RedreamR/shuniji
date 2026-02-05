@@ -1,2 +1,4 @@
 rootProject.name = 'Rainfall-Strategy'
+include 'aoh2mp'
+include 'core'
 
