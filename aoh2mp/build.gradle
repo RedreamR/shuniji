@@ -1,0 +1,21 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'team.rainfall.shuniji'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+java{
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+dependencies {
+    shadow fileTree(dir:'libs',includes: ['*.jar'])
+    implementation project(':core')
+}
+
