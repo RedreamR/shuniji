@@ -134,5 +134,14 @@ public class MixinGame_Scenarios {
         } catch (Exception e) {
             // 安全忽略：文件不存在或数据为空时不影响游戏
         }
+
+        /* === Shuniji 扩展：加载投降阈值设置 === */
+        try {
+            String scenarioTag = this.lScenarios_TagsList.get(CFG.game.getScenarioID());
+            String basePath = ShunijiScenarioData_Surrender.getScenarioBasePath(scenarioTag);
+            ShunijiScenarioData_Surrender.load(basePath);
+        } catch (Exception e) {
+            // 安全忽略
+        }
     }
 }

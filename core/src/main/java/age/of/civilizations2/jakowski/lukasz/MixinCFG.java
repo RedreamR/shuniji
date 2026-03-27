@@ -201,4 +201,112 @@ public class MixinCFG {
         return lines;
     }
 
+    // ========== 增量加载字体 (打字机效果) ==========
+
+    @Overwrite
+    protected static final void loadFontBorder() {
+        if (fontBorder != null) {
+            fontBorder.dispose();
+            fontBorder = null;
+        }
+
+        String sFont = langManager.get("font2");
+        if (sFont.equals("font2")) {
+            sFont = "rbold.ttf";
+        }
+
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator genarator = null;
+
+        try {
+            genarator = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(
+                    Gdx.files.internal("game/fonts/" + sFont));
+        } catch (com.badlogic.gdx.utils.GdxRuntimeException var3) {
+            genarator = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(
+                    Gdx.files.internal("game/fonts/rbold.ttf"));
+        }
+
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter params = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter();
+
+        params.size = settingsManager.FONT_BORDER_SIZE;
+        params.color = new Color(
+                settingsManager.civNamesFontColor.getR(),
+                settingsManager.civNamesFontColor.getG(),
+                settingsManager.civNamesFontColor.getB(),
+                settingsManager.civNamesFontColor_ALPHA);
+        params.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
+        params.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
+        params.borderColor = new Color(
+                settingsManager.civNamesFontColorBorder.getR(),
+                settingsManager.civNamesFontColorBorder.getG(),
+                settingsManager.civNamesFontColorBorder.getB(),
+                settingsManager.civNamesFontColorBorder_ALPHA);
+        params.borderWidth = (float) settingsManager.FONT_BORDER_WIDTH_OF_BORDER;
+
+        // --- 核心修改：从配置读取是否启用增量加载优化 (打字机效果) ---
+        if (ShunijiConfig.getInstance().isIncrementalFontEnabled()) {
+            params.incremental = true;
+            // 启用增量时不预设全体字符集，避免瞬间生成几千个中文字符卡死或直接崩溃
+        } else {
+            params.incremental = false;
+            params.characters = langManager.get("charset");
+        }
+
+        fontBorder = genarator.generateFont(params);
+
+        // 如果开启了增量字体，不能 dispose genarator，否则 LibGDX 在后续需要生成新字形时调用被销毁的本地指针导致闪退
+        if (!params.incremental) {
+            genarator.dispose();
+        }
+    }
+
+    @Overwrite
+    protected static final void loadFontMain() {
+        if (fontMain != null) {
+            fontMain.dispose();
+            fontMain = null;
+        }
+
+        String sFont = langManager.get("font");
+        if (sFont.equals("font")) {
+            sFont = "rbold.ttf";
+        }
+
+        loadedRobotoFont = sFont.equals("rbold.ttf");
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator genarator = null;
+
+        try {
+            genarator = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(
+                    Gdx.files.internal("game/fonts/" + sFont));
+        } catch (com.badlogic.gdx.utils.GdxRuntimeException var3) {
+            genarator = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(
+                    Gdx.files.internal("game/fonts/rbold.ttf"));
+        }
+
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter params = new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter();
+        Gdx.app.log("AoC", langManager.get("charset"));
+
+        params.size = Math.max(settingsManager.FONT_MAIN_SIZE, 6);
+        params.color = Color.WHITE;
+        params.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
+        params.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
+
+        // --- 核心修改：从配置文件读取是否通过增量加载来优化卡顿/实现打字机效果 ---
+        if (ShunijiConfig.getInstance().isIncrementalFontEnabled()) {
+            params.incremental = true;
+        } else {
+            params.incremental = false;
+            params.characters = langManager.get("charset");
+        }
+
+        fontMain = genarator.generateFont(params);
+
+        // 增量加载依赖持久存在的 Native FreeType 面板，切勿 dispose
+        if (!params.incremental) {
+            genarator.dispose();
+        }
+        glyphLayout.setText(fontMain, "AyӏdZOP38901ERLj");
+        TEXT_HEIGHT = (int) glyphLayout.height;
+        settingsManager.updateCitiesFontScale();
+    }
+
 }

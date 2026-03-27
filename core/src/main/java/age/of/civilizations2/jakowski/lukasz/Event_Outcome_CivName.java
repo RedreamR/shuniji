@@ -9,7 +9,7 @@ import java.util.List;
  * 实现 Runnable 接口，outcomeAction 中通过 Gdx.app.postRunnable 执行。
  */
 class Event_Outcome_CivName extends Event_Outcome implements Runnable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = 114514L; // 0x1bf52L
 
     /** 目标文明ID */
     protected int iCivID = -1;

@@ -8,7 +8,7 @@ import java.util.List;
  * 1:1 翻译自 Event_Outcome_ProvinceName.smali。
  */
 public final class Event_Outcome_ProvinceName extends Event_Outcome {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = 2252148538061075728L;
 
     /** 省份ID */
     private int iValue = -1;

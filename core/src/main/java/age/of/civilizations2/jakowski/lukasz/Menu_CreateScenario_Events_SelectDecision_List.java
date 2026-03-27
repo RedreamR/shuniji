@@ -47,15 +47,8 @@ class Menu_CreateScenario_Events_SelectDecision_List
                         i != CFG.eventsManager.iCreateEvent_EditEventID) {
                     @Override
                     public String getTextToDraw() {
-                        return f_i + "_" + f_j;
-                        // Note: X Plugin overrides element behavior slightly, but in actionElement it
-                        // uses textToDraw from element in SMALI!
-                        // Wait, in SelectDecision_List actionElement, it does:
-                        // getMenuElement(iID).getTextToDraw() + "_" + getMenuElement(iID).getCurrent()
-                        // Since original Button_Menu_Descripted doesn't store this cleanly, let's look
-                        // at SMALI addEventItem closely.
-                        // For now we will replicate the logic inside actionElement locally matching
-                        // SMALI exactly!
+                        // 返回 EventTag 而不是数字下标，与 actionElement 中解析格式匹配
+                        return CFG.eventsManager.getEvent(f_i).getEventTag();
                     }
 
                     @Override
@@ -73,8 +66,10 @@ class Menu_CreateScenario_Events_SelectDecision_List
                 ++count;
             }
         }
-        this.initMenu(null, 0, CFG.BUTTON_HEIGHT * 3 / 4, CFG.GAME_WIDTH,
-                CFG.GAME_HEIGHT - CFG.BUTTON_HEIGHT * 3 / 4 - CFG.BUTTON_HEIGHT - CFG.PADDING, menuElements, true,
+        int titleBarH = CFG.BUTTON_HEIGHT * 3 / 4;
+        int searchBarH = CFG.BUTTON_HEIGHT;
+        this.initMenu(null, 0, titleBarH + searchBarH + CFG.PADDING, CFG.GAME_WIDTH,
+                CFG.GAME_HEIGHT - titleBarH - searchBarH - CFG.PADDING * 2, menuElements, true,
                 false);
         this.updateLanguage();
     }

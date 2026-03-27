@@ -244,6 +244,6 @@ public enum Menu {
     /* === Shuniji 扩展：设定初始人口 === */
     eCREATE_SCENARIO_INIT_POPULATION,
     /* === Shuniji 扩展：设定初始经济 === */
-    eCREATE_SCENARIO_INIT_ECONOMY;
-
+    eCREATE_SCENARIO_INIT_ECONOMY,
+    eINGAME_DECISIONS;
 }

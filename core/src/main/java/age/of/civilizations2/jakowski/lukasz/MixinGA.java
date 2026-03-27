@@ -2296,6 +2296,9 @@ public abstract class MixinGA {
                 return 0;
         }
 
+        @Shadow
+        public abstract void updateInGame_ProvinceInfo();
+
         // ===================================
         // 招募逻辑修改
         // ===================================
@@ -2397,6 +2400,74 @@ public abstract class MixinGA {
                                 int currentCivID = CFG.game.getPlayer(CFG.PLAYER_TURNID).getCivID();
                                 if (currentCivID > 0) {
                                         AutoActions.executeAutoActions(currentCivID);
+                                }
+                                updateSurrenderLogic();
+                        }
+                } catch (Exception e) {
+                        CFG.exceptionStack(e);
+                }
+        }
+
+        private void updateSurrenderLogic() {
+                try {
+                        if (ShunijiScenarioData_Surrender.threshold <= 0) {
+                                return;
+                        }
+
+                        for (int i = 0; i < CFG.game.getWarsSize(); i++) {
+                                War_GameData war = CFG.game.getWar(i);
+                                if (war == null)
+                                        continue;
+
+                                int warScore = war.getWarScore();
+                                if (Math.abs(warScore) >= ShunijiScenarioData_Surrender.threshold) {
+                                        Gdx.app.log("Shuniji", "投降触发！战争: " + war.WAR_TAG + " 分数: " + warScore);
+
+                                        // warScore < 0 表示进攻方（Side A）占优
+                                        // warScore > 0 表示防守方（Side B）占优
+                                        boolean aggressorsWin = warScore < 0;
+                                        int winningLeaderID = aggressorsWin ? war.getAggressorID(0).getCivID()
+                                                        : war.getDefenderID(0).getCivID();
+
+                                        boolean changed = false;
+                                        // 静默全境占领：将被败者文明的所有领土设为被占领状态
+                                        for (int p = 0; p < CFG.game.getProvincesSize(); p++) {
+                                                Province province = CFG.game.getProvince(p);
+                                                int trueOwner = province.getTrueOwnerOfProvince();
+
+                                                // 检查省份的原始所有者是否在败者一侧
+                                                boolean ownerOnAggressors = war.getIsAggressor(trueOwner);
+                                                boolean ownerOnDefenders = war.getIsDefender(trueOwner);
+
+                                                boolean isLoserProvince = aggressorsWin ? ownerOnDefenders
+                                                                : ownerOnAggressors;
+
+                                                if (isLoserProvince) {
+                                                        // 确定占领者：优先给当前占领者（如果是胜方的），否则给胜方领袖
+                                                        int currentOccupier = province.getCivID();
+                                                        int nNewOccupier = winningLeaderID;
+
+                                                        if (province.isOccupied()) {
+                                                                boolean occupierOnWinnerSide = aggressorsWin
+                                                                                ? war.getIsAggressor(currentOccupier)
+                                                                                : war.getIsDefender(currentOccupier);
+                                                                if (occupierOnWinnerSide) {
+                                                                        nNewOccupier = currentOccupier;
+                                                                }
+                                                        }
+
+                                                        // 执行占领转移（仅 CivID）
+                                                        if (province.getCivID() != nNewOccupier) {
+                                                                province.setCivID(nNewOccupier, true, true);
+                                                                changed = true;
+                                                        }
+                                                }
+                                        }
+
+                                        if (changed) {
+                                                // 仅刷新 UI 指令，不发送 Toast
+                                                CFG.setRender_3(true);
+                                        }
                                 }
                         }
                 } catch (Exception e) {

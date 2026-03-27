@@ -822,6 +822,39 @@ class Menu_CreateScenario_Settings
                                 CFG.BUTTON_HEIGHT * 22 + CFG.PADDING * 23, (CFG.GAME_WIDTH - AoCGame.LEFT),
                                 CFG.BUTTON_HEIGHT,
                                 true));
+                /* === Shuniji 扩展：投降阈值设置（元素 38, 39, 40） === */
+                menuElements.add(
+                                new Button_Menu("-", -1, 0, CFG.BUTTON_HEIGHT * 23 + CFG.PADDING * 24, CFG.BUTTON_WIDTH,
+                                                CFG.BUTTON_HEIGHT, true));
+                menuElements.add(new Slider(null, CFG.BUTTON_WIDTH, CFG.BUTTON_HEIGHT * 23 + CFG.PADDING * 25,
+                                (CFG.GAME_WIDTH - AoCGame.LEFT) - CFG.BUTTON_WIDTH * 2,
+                                CFG.BUTTON_HEIGHT - CFG.PADDING * 2, 0,
+                                100, ShunijiScenarioData_Surrender.threshold) {
+                        @Override
+                        protected String getDrawText() {
+                                return super.getText() + (this.getCurrent() == 0 ? CFG.langManager.get("Disabled")
+                                                : this.getCurrent() + "%");
+                        }
+
+                        @Override
+                        protected void draw(SpriteBatch oSB, int iTranslateX, int iTranslateY, boolean isActive,
+                                        boolean scrollableY) {
+                                ImageManager.getImage(Images.btn_menu_1_h).draw(oSB, this.getPosX() + iTranslateX,
+                                                this.getPosY() - CFG.PADDING + iTranslateY, this.getWidth());
+                                super.draw(oSB, iTranslateX, iTranslateY, isActive, scrollableY);
+                        }
+
+                        @Override
+                        protected void setCurrent(int nCurrent) {
+                                ShunijiScenarioData_Surrender.threshold = nCurrent;
+                                super.setCurrent(nCurrent);
+                        }
+                });
+                menuElements.add(new Button_Menu_ReflectedBG("+", -1,
+                                (CFG.GAME_WIDTH - AoCGame.LEFT) - CFG.BUTTON_WIDTH,
+                                CFG.BUTTON_HEIGHT * 23 + CFG.PADDING * 24, CFG.BUTTON_WIDTH,
+                                CFG.BUTTON_HEIGHT, true));
+
                 this.initMenu(null, 0 + AoCGame.LEFT, CFG.BUTTON_HEIGHT + CFG.PADDING * 2,
                                 (CFG.GAME_WIDTH - AoCGame.LEFT),
                                 CFG.GAME_HEIGHT - (CFG.BUTTON_HEIGHT + CFG.PADDING * 2),
@@ -872,6 +905,8 @@ class Menu_CreateScenario_Settings
                 this.getMenuElement(36).setText(CFG.langManager.get("StartingCivPopulation"));
                 /* === Shuniji 扩展：设定初始经济 === */
                 this.getMenuElement(37).setText(CFG.langManager.get("StartingCivEconomy"));
+                /* === Shuniji 扩展：投降阈值 === */
+                this.getMenuElement(39).setText(CFG.langManager.get("SurrenderThreshold") + ": ");
         }
 
         @Override
@@ -1325,6 +1360,19 @@ class Menu_CreateScenario_Settings
                                                                                                         .getMoney()));
                                 }
                                 Game_Render_Province.updateDrawProvinces();
+                                return;
+                        }
+                        /* === Shuniji 扩展：投降阈值交互 === */
+                        case 38: {
+                                this.getMenuElement(iID + 1).setCurrent(this.getMenuElement(iID + 1).getCurrent() - 5);
+                                return;
+                        }
+                        case 39: {
+                                ShunijiScenarioData_Surrender.threshold = this.getMenuElement(iID).getCurrent();
+                                return;
+                        }
+                        case 40: {
+                                this.getMenuElement(iID - 1).setCurrent(this.getMenuElement(iID - 1).getCurrent() + 5);
                                 return;
                         }
                 }

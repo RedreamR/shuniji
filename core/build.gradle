@@ -13,3 +13,5 @@ repositories {
 dependencies {
     shadow fileTree(dir:'libs',includes: ['*.jar'])
 }
+
+compileJava.options.encoding = 'UTF-8'

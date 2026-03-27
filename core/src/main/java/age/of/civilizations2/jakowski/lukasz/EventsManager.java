@@ -14,6 +14,8 @@ class EventsManager {
    protected int iCreateEvent_EditTriggerID = 0;
    protected int iCreateEvent_EditConditionID = 0;
    protected Event_SelectCivAction eSelectCivAction = Event_SelectCivAction.SELECT_RECIPENT;
+   /* === Shuniji 扩展：决议CD数字键盘激活标志 === */
+   protected boolean isDecisionCDKeyboardActive = false;
 
    protected final void checkEvents() {
       try {
@@ -24,6 +26,9 @@ class EventsManager {
                   .log("AoC", "checkEvents: name: " + this.eventsGD.lEvents.get(i).getEventName() + ", wasFired:"
                         + this.eventsGD.lEvents.get(i).getWasFired());
             if (!this.eventsGD.lEvents.get(i).getWasFired()) {
+               if (this.eventsGD.lEvents.get(i).isDecision) {
+                  continue;
+               }
                Gdx.app.log("AoC", "checkEvents: name: " + this.eventsGD.lEvents.get(i).getEventName() + " 000");
                Gdx.app
                      .log(
@@ -148,6 +153,36 @@ class EventsManager {
          CFG.game.getCiv(civID).addEventToRunID(i);
          this.eventsGD.lEvents.get(i).setWasFired(!this.eventsGD.lEvents.get(i).getRepeatable());
       } catch (IndexOutOfBoundsException var3) {
+      }
+   }
+
+   /**
+    * 决议专用：当回合立即触发事件弹窗，跳过入队逻辑。
+    * 会直接显示弹出窗口（如果有介绍文字），由玩家在弹窗界面内选择决议选项。
+    */
+   protected final void runDecisionEventNow(int i) {
+      try {
+         if (this.getEvent(i).getEvent_PopUp().showPopUp) {
+            Menu_InGame_Event.EVENT_ID = i;
+            CFG.menuManager.rebuildInGame_Event();
+         } else {
+            try {
+               if (this.getEvent(i).getCivID() >= 0) {
+                  CFG.game.getCiv(this.getEvent(i).getCivID())
+                        .addEvent_DecisionTaken(this.getEvent(i).getEventTag() + "_0");
+               }
+               this.getEvent(i).lDecisions.get(0).executeDecision();
+            } catch (Exception e) {
+            }
+
+            if (CFG.menuManager.getVisibleInGame_Decisions()) {
+               CFG.menuManager.setVisibleInGame_Decisions(true);
+            }
+            CFG.game.getCiv(CFG.game.getPlayer(CFG.PLAYER_TURNID).getCivID()).runNextEvent();
+         }
+      } catch (Exception ex) {
+         // 保险：如果弹窗失败则回退到入队
+         this.tryRunEvent(i);
       }
    }
 
@@ -338,6 +373,9 @@ class EventsManager {
          case SELECT_CIV_CONTROLLEDBYPLAYER:
             this.lCreateScenario_Event.getTrigger(this.iCreateEvent_EditTriggerID).lConditions
                   .get(this.iCreateEvent_EditConditionID).setCivID(nCivID);
+            break;
+         case COND_SELECTDECISION_DECISIONTAKEN:
+            // 这个 action 在 Menu_CreateScenario_Events_Cond_DecisionTaken 中已运用单独接口处理，此处不需要处理
             break;
          case SELECT_CIV_RELATION2:
          case SELECT_CIV_RELATION_LOW2:

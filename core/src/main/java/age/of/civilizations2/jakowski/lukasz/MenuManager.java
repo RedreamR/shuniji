@@ -257,6 +257,7 @@ import age.of.civilizations2.jakowski.lukasz.Menu_Graphics;
 import age.of.civilizations2.jakowski.lukasz.Menu_Graphics_Title;
 import age.of.civilizations2.jakowski.lukasz.Menu_Help;
 import age.of.civilizations2.jakowski.lukasz.Menu_InGame;
+import age.of.civilizations2.jakowski.lukasz.Menu_InGame_Decisions;
 import age.of.civilizations2.jakowski.lukasz.Menu_InGameWonders;
 import age.of.civilizations2.jakowski.lukasz.Menu_InGame_Abadon;
 import age.of.civilizations2.jakowski.lukasz.Menu_InGame_ActionInfo;
@@ -670,6 +671,7 @@ class MenuManager {
     protected int INGAME_CIV_INFO_ACTIONS = -1;
     protected int INGAME_CIV_INFO_OPINIONS = -1;
     protected int INGAME_CIV_INFO_DECISIONS = -1;
+    protected int INGAME_DECISIONS_MENU = -1;
     protected int INGAME_HISTORY = -1;
     protected int INGAME_TIMELINE = -1;
     protected int INGAME_FORMABLE_CIV_PROVINCES = -1;
@@ -755,6 +757,8 @@ class MenuManager {
     private int CREATE_SCENARIO_INIT_POPULATION = -1;
     /* === Shuniji 扩展：设定初始经济 === */
     private int CREATE_SCENARIO_INIT_ECONOMY = -1;
+    /* === Shuniji 扩展：游戏内决议菜单 === */
+    private int INGAME_DECISIONS = -1;
     private int CREATE_SCENARIO_CORES_ADD_CORE = -1;
     private int CREATE_SCENARIO_CORES_ADD_CORE_LIST = -1;
     private int CREATE_SCENARIO_CORES_ADD_CORE_ALPHABET = -1;
@@ -1371,6 +1375,9 @@ class MenuManager {
                                 new Menu_InGame_TradeRequest_Side());
                         this.INGAME_CIV_INFO_DECISIONS = this.addNextMenuToView(this.INGAME,
                                 new Menu_InGame_CivInfo_Stats_Decisions());
+                        this.INGAME_DECISIONS_MENU = this.addNextMenuToView(this.INGAME,
+                                new Menu_InGame_Decisions());
+                        this.menus.get(this.INGAME).get(this.INGAME_DECISIONS_MENU).setVisible(false);
                         this.menus.get(this.INGAME).get(this.INGAME_CIV_INFO_DIPLOMACY)
                                 .setPosY(2 + this.menus.get(this.INGAME).get(this.INGAME_CIV_INFO2).getPosY()
                                         + this.menus.get(this.INGAME).get(this.INGAME_CIV_INFO2).getHeight()
@@ -3895,6 +3902,15 @@ class MenuManager {
                                 new Menu_CreateScenario_InitEconomy());
                     }
                     return this.CREATE_SCENARIO_INIT_ECONOMY;
+                }
+                /* === Shuniji 扩展：游戏内决议菜单 === */
+                case eINGAME_DECISIONS: {
+                    if (this.INGAME_DECISIONS == -1) {
+                        this.INGAME_DECISIONS = this.addMenu(new Menu_InGame_Decisions());
+                    } else {
+                        this.menus.get(this.INGAME_DECISIONS).set(0, new Menu_InGame_Decisions());
+                    }
+                    return this.INGAME_DECISIONS;
                 }
             }
             return this.MAINMENU;
@@ -6426,6 +6442,8 @@ class MenuManager {
         CFG.CREATE_SCENARIO_NAME = this.menus.get(this.CREATE_SCENARIO_SETTINGS).get(1).getMenuElement(0).getText();
         CFG.CREATE_SCENARIO_AUTHOR = this.menus.get(this.CREATE_SCENARIO_SETTINGS).get(1).getMenuElement(2).getText();
         CFG.CREATE_SCENARIO_WIKI = this.menus.get(this.CREATE_SCENARIO_SETTINGS).get(1).getMenuElement(26).getText();
+        /* === Shuniji 扩展：保存投降设置 === */
+        ShunijiScenarioData_Surrender.save(ShunijiScenarioData_Surrender.getEditorScenarioBasePath());
     }
 
     protected final void saveLeader_Edit_Data() {
@@ -16129,6 +16147,28 @@ class MenuManager {
     }
 
     protected int INGAME_AUTO_ACTIONS = -1;
+
+    public final void setVisibleInGame_Decisions(boolean visible) {
+        if (visible) {
+            this.menus.get(this.INGAME).set(this.INGAME_DECISIONS_MENU, new Menu_InGame_Decisions());
+        }
+        this.menus.get(this.INGAME).get(this.INGAME_DECISIONS_MENU).setVisible(visible);
+        if (visible) {
+            this.setOrderOfMenu(this.INGAME_DECISIONS_MENU);
+        }
+    }
+
+    public final boolean getVisibleInGame_Decisions() {
+        try {
+            return this.menus.get(this.INGAME).get(this.INGAME_DECISIONS_MENU).getVisible();
+        } catch (IndexOutOfBoundsException e) {
+            return false;
+        }
+    }
+
+    public final void rebuildInGame_Decisions() {
+        this.menus.get(this.INGAME).set(this.INGAME_DECISIONS_MENU, new Menu_InGame_Decisions());
+    }
 
     public final void rebuildInGame_AutoActions() {
         if (this.INGAME_AUTO_ACTIONS == -1) {

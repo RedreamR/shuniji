@@ -111,6 +111,9 @@ public class ShunijiConfig {
 
         // === 顶部信息栏 ===
         defaults.put("show_manpower", true); // 是否在顶部信息栏显示人力
+
+        // === 性能与渲染 ===
+        defaults.put("incremental_font_on_pc", false); // 是否在 PC 端强制开启字体增量加载（手机端默认开启）
     }
 
     // ==================== 加载与保存 ====================
@@ -324,6 +327,15 @@ public class ShunijiConfig {
         config.put("show_battle_results", show);
     }
 
+    /**
+     * 切换是否显示战报状态并显示提示 (ToggleBattles)。
+     */
+    public void updateShowBattles() {
+        boolean show = !getShowBattleResults();
+        setShowBattleResults(show);
+        CFG.toast.setInView(CFG.langManager.get("ShowBattles") + ": " + (show ? "On" : "Off"));
+    }
+
     // ==================== rfStrategy 便捷 getter ====================
 
     public float getRfForceDefendMul() {
@@ -435,5 +447,18 @@ public class ShunijiConfig {
      */
     public boolean getShowManpower() {
         return getBoolean("show_manpower");
+    }
+
+    /**
+     * 获取是否开启文字增量显示（打字机效果）。
+     * 移动端默认开启，PC端根据配置项决定。
+     *
+     * @return true=开启，false=关闭
+     */
+    public boolean isIncrementalFontEnabled() {
+        if (!CFG.isDesktop()) {
+            return true; // 手机端始终开启
+        }
+        return getBoolean("incremental_font_on_pc");
     }
 }

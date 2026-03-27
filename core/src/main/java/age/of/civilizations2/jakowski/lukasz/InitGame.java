@@ -35,7 +35,7 @@ class InitGame {
       CFG.iJakowskiGamesWidth = (int) CFG.glyphLayout.width;
       CFG.glyphLayout.setText(CFG.fontMain, "presents");
       CFG.iJakowskiGames_PresentsWidth = (int) CFG.glyphLayout.width;
-      CFG.glyphLayout.setText(CFG.fontMain, "Age of Civilizations II");
+      CFG.glyphLayout.setText(CFG.fontMain, "Age of History II");
       CFG.iAgeOfCivilizationsWidth = (int) CFG.glyphLayout.width;
 
       BuildingsManager.loadBuildings();
