@@ -47,43 +47,7 @@ class Menu_InGame_Decisions extends SliderMenu {
             }
 
             // 4. 触发条件检查
-            boolean canShow = false;
-            if (currentEvent.lTriggers.size() == 0) {
-                canShow = true;
-            } else {
-                for (int j = 0; j < currentEvent.lTriggers.size(); ++j) {
-                    if (currentEvent.lTriggers.get(j).triggerType == Event_Type.OR
-                            && currentEvent.lTriggers.get(j).getTriggerOut()) {
-                        canShow = true;
-                        break;
-                    }
-                }
-
-                if (!canShow) {
-                    canShow = true;
-                    boolean checked = false;
-                    for (int j = 0; j < currentEvent.lTriggers.size(); ++j) {
-                        if (currentEvent.lTriggers.get(j).triggerType != Event_Type.OR) {
-                            if (currentEvent.lTriggers.get(j).triggerType == Event_Type.AND) {
-                                if (!currentEvent.lTriggers.get(j).getTriggerOut()) {
-                                    canShow = false;
-                                    break;
-                                }
-                                checked = true;
-                            } else if (currentEvent.lTriggers.get(j).triggerType == Event_Type.NOT) {
-                                if (currentEvent.lTriggers.get(j).getTriggerOut()) {
-                                    canShow = false;
-                                    break;
-                                }
-                                checked = true;
-                            }
-                        }
-                    }
-                    if (!checked) {
-                        canShow = false;
-                    }
-                }
-            }
+            boolean canShow = isCanShow(currentEvent);
 
             if (!canShow) {
                 // 若 showPopUp=true，条件不满足也灰显；否则跳过
@@ -211,7 +175,7 @@ class Menu_InGame_Decisions extends SliderMenu {
             tY += menuElements.get(menuElements.size() - 1).getHeight() + CFG.PADDING;
         }
 
-        if (menuElements.size() == 0) {
+        if (menuElements.isEmpty()) {
             menuElements.add(new Text(CFG.langManager.get("NoAvailableDecisions"), CFG.PADDING, tY) {
                 @Override
                 protected int getWidth() {
@@ -229,7 +193,7 @@ class Menu_InGame_Decisions extends SliderMenu {
         int panelHeight = CFG.GAME_HEIGHT - startY - CFG.BUTTON_HEIGHT; // 底部也留出一个按钮防贴底
 
         this.initMenu(
-                new SliderMenuTitle(CFG.langManager.get("NationalDecisions"), CFG.BUTTON_HEIGHT * 3 / 4, true, true),
+                new SliderMenuTitle(CFG.langManager.get("NationalDecisions"), CFG.BUTTON_HEIGHT * 3 / 4, false, true),
                 0 + AoCGame.LEFT, // 靠左
                 startY, tMenuWidth,
                 panelHeight, menuElements,
@@ -239,6 +203,47 @@ class Menu_InGame_Decisions extends SliderMenu {
         for (i = 0; i < this.getMenuElementsSize(); ++i) {
             this.getMenuElement(i).setCurrent(i % 2);
         }
+    }
+
+    private static boolean isCanShow(Event_GameData currentEvent) {
+        boolean canShow = false;
+        if (currentEvent.lTriggers.isEmpty()) {
+            canShow = true;
+        } else {
+            for (int j = 0; j < currentEvent.lTriggers.size(); ++j) {
+                if (currentEvent.lTriggers.get(j).triggerType == Event_Type.OR
+                        && currentEvent.lTriggers.get(j).getTriggerOut()) {
+                    canShow = true;
+                    break;
+                }
+            }
+
+            if (!canShow) {
+                canShow = true;
+                boolean checked = false;
+                for (int j = 0; j < currentEvent.lTriggers.size(); ++j) {
+                    if (currentEvent.lTriggers.get(j).triggerType != Event_Type.OR) {
+                        if (currentEvent.lTriggers.get(j).triggerType == Event_Type.AND) {
+                            if (!currentEvent.lTriggers.get(j).getTriggerOut()) {
+                                canShow = false;
+                                break;
+                            }
+                            checked = true;
+                        } else if (currentEvent.lTriggers.get(j).triggerType == Event_Type.NOT) {
+                            if (currentEvent.lTriggers.get(j).getTriggerOut()) {
+                                canShow = false;
+                                break;
+                            }
+                            checked = true;
+                        }
+                    }
+                }
+                if (!checked) {
+                    canShow = false;
+                }
+            }
+        }
+        return canShow;
     }
 
     @Override

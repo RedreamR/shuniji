@@ -34,15 +34,7 @@ public class MixinCFG {
 
     /**
      * 覆写原始的 changeAnimationPos 方法。
-     *
-     * 原始逻辑：硬编码 13 步 switch-case，每帧移动固定百分比
-     * （2.5%→5%→10%→15%→10%→5%→2.5%→瞬移），与帧率强绑定。
-     *
-     * 新逻辑：使用 System.currentTimeMillis() 追踪动画进度，
-     * 应用 Ease-out cubic 曲线 (1 - (1-t)^3) 实现：
-     * - 快速启动：动画开始时移动速度较快
-     * - 平滑减速：接近目标位置时逐渐减速
-     * - 帧率无关：无论 30FPS 还是 144FPS，动画时长都一致
+     * Animation in Ease-out cubic.
      *
      * @param animationStepID        动画步骤 ID（仅用于检测动画开始）
      * @param animationChangeViewPos 当前动画位置（不再使用，由时间计算替代）
@@ -51,15 +43,10 @@ public class MixinCFG {
      * @return 当前帧应处于的位置
      */
     @Overwrite
-    protected static final float changeAnimationPos(
-            int animationStepID, float animationChangeViewPos,
-            boolean backAnimation, int nWidth) {
-
-        // 检测动画开始：stepID 为 0 或 1 时重置起始时间
+    protected static final float changeAnimationPos(int animationStepID, float animationChangeViewPos, boolean backAnimation, int nWidth) {
         if (animationStepID <= 1) {
             viewAnimStartTime = System.currentTimeMillis();
         }
-
         // 计算已过时间和进度 t ∈ [0, 1]
         long elapsed = System.currentTimeMillis() - viewAnimStartTime;
         float t = Math.min(1.0f, (float) elapsed / (float) VIEW_ANIM_DURATION);
@@ -78,14 +65,14 @@ public class MixinCFG {
         CFG.fontMain.getData().setScale(0.7f);
         CFG.drawText(oSB, CFG.sVERSION + ": " + CFG.VERSION, PADDING + iTranslateX,
                 (CFG.GAME_HEIGHT - PADDING) - ((int) (TEXT_HEIGHT * 0.7f)), new Color(1.0f, 1.0f, 1.0f, 0.25f));
-        CFG.drawText(oSB, "Shuniji test Engine by Team Rainfall", PADDING + iTranslateX,
+        CFG.drawText(oSB, "Shuniji Engine by Team Rainfall", PADDING + iTranslateX,
                 (CFG.GAME_HEIGHT - PADDING - PADDING) - ((int) (TEXT_HEIGHT * 1.4f)),
                 new Color(1.0f, 1.0f, 1.0f, 0.25f));
 
         fontMain.getData().setScale(1.0f);
     }
 
-    protected static final void showKeyboard(int nActiveSliderMenuID, int nMenuElemenID) {
+    protected static final void showKeyboard(int nActiveSliderMenuID, int nMenuElementID) {
         if (Keyboard.colorPickerMode || Keyboard.commandsMode) {
             Keyboard.colorPickerMode = false;
             Keyboard.commandsMode = false;
@@ -99,7 +86,7 @@ public class MixinCFG {
         }
 
         menuManager.setKeyboardActiveSliderMenuID(nActiveSliderMenuID);
-        menuManager.setKeyboardActiveMenuElementID(nMenuElemenID);
+        menuManager.setKeyboardActiveMenuElementID(nMenuElementID);
         keyboardMessage = menuManager.getActiveMenu().get(menuManager.getKeyboardActiveSliderMenuID())
                 .getMenuElement(menuManager.getKeyboardActiveMenuElementID()).getText();
         menuManager.getKeyboard().setVisible(true);

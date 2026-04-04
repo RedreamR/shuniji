@@ -27,7 +27,8 @@ allprojects {
 
 dependencies {
     implementation project(':core')
-    implementation project(":aoh2mp")
+    implementation project(':standard')
+   // implementation project(":aoh2mp")
 }
 
 shadowJar {

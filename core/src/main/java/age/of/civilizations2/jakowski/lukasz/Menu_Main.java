@@ -47,7 +47,7 @@ class Menu_Main
         int i;
         ArrayList<MenuElement> menuElements = new ArrayList<MenuElement>();
         RATE_THE_GAME = false;
-        int shunijiImageID = ImageManager.addImage("gfx/logo/Shuniji.png");
+
         int numOfProvinces = 0;
         if (!CFG.settingsManager.gameRated && CFG.isAndroid()) {
             try {
@@ -541,37 +541,7 @@ class Menu_Main
                 }
             }
         });
-        menuElements.add(new Button_Menu(null, -1,
-                CFG.GAME_WIDTH - CFG.PADDING * 2 - ImageManager.getImage(shunijiImageID).getWidth(),
-                CFG.PADDING * 2,
-                ImageManager.getImage(shunijiImageID).getWidth(),
-                ImageManager.getImage(shunijiImageID).getHeight(), true) {
 
-            @Override
-            protected void drawButtonBG(SpriteBatch oSB, int iTranslateX, int iTranslateY, boolean isActive) {
-                oSB.setColor(Color.WHITE);
-                ImageManager.getImage(shunijiImageID).draw(oSB, this.getPosX() + iTranslateX,
-                        this.getPosY() + iTranslateY);
-                oSB.setColor(Color.WHITE);
-            }
-
-            @Override
-            protected void buildElementHover() {
-                ArrayList<MenuElement_Hover_v2_Element2> nElements = new ArrayList<>();
-                ArrayList<MenuElement_Hover_v2_Element_Type> nData = new ArrayList<>();
-                nData.add(new MenuElement_Hover_v2_Element_Type_Text("by Team Rainfall",
-                        CFG.COLOR_TEXT_MODIFIER_NEUTRAL));
-                nElements.add(new MenuElement_Hover_v2_Element2(nData));
-                this.menuElementHover = new MenuElement_Hover_v2(nElements);
-            }
-
-            @Override
-            protected void drawMenuElementHover2(SpriteBatch oSB, int iTranslateX, int iTranslateY, boolean isActive) {
-                if (this.menuElementHover != null) {
-                    this.menuElementHover.drawAlwaysOver(oSB, Touch.getMousePosX(), this.getPosY());
-                }
-            }
-        });
         this.initMenu(null, 0, 0, CFG.GAME_WIDTH, CFG.GAME_HEIGHT, menuElements);
         this.updateLanguage();
         this.iTitleOffset = CFG.XXXXHDPI ? 7 : (CFG.XXXHDPI ? 7 : (CFG.XXHDPI ? 7 : (CFG.XHDPI ? 7 : 7)));

@@ -3,21 +3,6 @@
  */
 package age.of.civilizations2.jakowski.lukasz;
 
-import age.of.civilizations2.jakowski.lukasz.Button_New_Game_Players_Anim;
-import age.of.civilizations2.jakowski.lukasz.Button_Transparent;
-import age.of.civilizations2.jakowski.lukasz.CFG;
-import age.of.civilizations2.jakowski.lukasz.Game_Calendar;
-import age.of.civilizations2.jakowski.lukasz.Image;
-import age.of.civilizations2.jakowski.lukasz.ImageManager;
-import age.of.civilizations2.jakowski.lukasz.Images;
-import age.of.civilizations2.jakowski.lukasz.MenuElement;
-import age.of.civilizations2.jakowski.lukasz.MenuElement_Hover_v2;
-import age.of.civilizations2.jakowski.lukasz.MenuElement_Hover_v2_Element2;
-import age.of.civilizations2.jakowski.lukasz.MenuElement_Hover_v2_Element_Type;
-import age.of.civilizations2.jakowski.lukasz.MenuElement_Hover_v2_Element_Type_Text;
-import age.of.civilizations2.jakowski.lukasz.SliderMenu;
-import age.of.civilizations2.jakowski.lukasz.SliderMenuTitle;
-import age.of.civilizations2.jakowski.lukasz.TextSlider;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -35,7 +20,7 @@ class Menu_InGame_Event
     private int iEventDateWidth = 0;
 
     protected Menu_InGame_Event(int tInit) {
-        ArrayList<MenuElement> menuElements = new ArrayList<MenuElement>();
+        ArrayList<MenuElement> menuElements = new ArrayList<>();
         int tempWidth = (int) (512.0f * CFG.GUI_SCALE) + CFG.PADDING * 2;
         if (tempWidth > CFG.GAME_WIDTH) {
             tempWidth = CFG.GAME_WIDTH - CFG.PADDING * 4;
@@ -46,7 +31,7 @@ class Menu_InGame_Event
     }
 
     protected Menu_InGame_Event() {
-        ArrayList<MenuElement> menuElements = new ArrayList<MenuElement>();
+        ArrayList<MenuElement> menuElements = new ArrayList<>();
         int tempWidth = (int) (512.0f * CFG.GUI_SCALE) + CFG.PADDING * 2;
         if (tempWidth > CFG.GAME_WIDTH) {
             tempWidth = CFG.GAME_WIDTH - CFG.PADDING * 4;
@@ -55,7 +40,7 @@ class Menu_InGame_Event
         menuElements.add(new Button_Transparent(CFG.PADDING, tY, tempWidth - CFG.PADDING * 2,
                 (int) (96.0f * CFG.GUI_SCALE), true));
         menuElements.add(
-                new TextSlider(CFG.PADDING, tY += ((MenuElement) menuElements.get(menuElements.size() - 1)).getHeight(),
+                new TextSlider(CFG.PADDING, tY += menuElements.get(0).getHeight(),
                         tempWidth - CFG.PADDING * 2, CFG.TEXT_HEIGHT + CFG.PADDING * 4, CFG.BUTTON_HEIGHT * 2, 0.8f) {
 
                     @Override

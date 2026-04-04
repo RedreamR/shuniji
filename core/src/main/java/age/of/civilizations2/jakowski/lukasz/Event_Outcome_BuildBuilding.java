@@ -43,9 +43,7 @@ public final class Event_Outcome_BuildBuilding extends Event_Outcome {
     @Override
     protected void setProvinces(List<Integer> nProvinces) {
         this.lProvinces.clear();
-        for (int i = 0; i < nProvinces.size(); ++i) {
-            this.lProvinces.add(nProvinces.get(i));
-        }
+        this.lProvinces.addAll(nProvinces);
     }
 
     /**
