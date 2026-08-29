@@ -56,7 +56,10 @@ class Menu_InGame_Decisions extends SliderMenu {
                 }
             }
 
-            // 5. 冷却CD检查 (Java反序列化向后兼容保护：无默认值的旧事件其为0，必须校正为从未触发的-99999以防被卡回合)
+            // 5. 允许触发时间范围检查 (Since / Until，逻辑与原版 EventsManager.checkEvents 一致)
+            boolean inDateRange = isInDateRange(currentEvent);
+
+            // 6. 冷却CD检查 (Java反序列化向后兼容保护：无默认值的旧事件其为0，必须校正为从未触发的-99999以防被卡回合)
             if (currentEvent.lastTriggeredTurn == 0) {
                 currentEvent.lastTriggeredTurn = -99999;
             }
@@ -66,7 +69,10 @@ class Menu_InGame_Decisions extends SliderMenu {
                 }
             }
 
-            final boolean isClickable = canShow; // 条件不满足时置灰
+            // 条件满足 且 在时间范围内 才可点击；时间范围外或条件不满足则置灰
+            final boolean isClickable = canShow && inDateRange;
+            final boolean conditionsMet = canShow;
+            final boolean dateRangeOk = inDateRange;
             final int eventIndex = i;
             menuElements.add(new Button_Diplomacy_Action(Images.diplo_message, currentEvent.getEventName(), 0, 0,
                     tY, tMenuWidth, CFG.BUTTON_HEIGHT * 3 / 4, isClickable) {
@@ -126,8 +132,10 @@ class Menu_InGame_Decisions extends SliderMenu {
                 protected void buildElementHover() {
                     ArrayList<MenuElement_Hover_v2_Element2> nElements = new ArrayList<MenuElement_Hover_v2_Element2>();
                     ArrayList<MenuElement_Hover_v2_Element_Type> nData = new ArrayList<MenuElement_Hover_v2_Element_Type>();
+                    com.badlogic.gdx.graphics.Color RED = new com.badlogic.gdx.graphics.Color(1f, 0.4f, 0.4f, 1f);
+                    com.badlogic.gdx.graphics.Color GREEN = new com.badlogic.gdx.graphics.Color(0.5f, 1f, 0.5f, 1f);
 
-                    // 事件介绍文本
+                    // == 事件介绍文本 ==
                     String desc = currentEvent.getEvent_PopUp().sText;
                     if (desc != null && !desc.isEmpty()) {
                         nData.add(new MenuElement_Hover_v2_Element_Type_Text(CFG.langManager.get("Description") + ": ",
@@ -137,7 +145,7 @@ class Menu_InGame_Decisions extends SliderMenu {
                         nData.clear();
                     }
 
-                    // 是否可重复
+                    // == 是否可重复 ==
                     nData.add(new MenuElement_Hover_v2_Element_Type_Text(CFG.langManager.get("Repeatable") + ": ",
                             CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE));
                     nData.add(new MenuElement_Hover_v2_Element_Type_Text(
@@ -145,13 +153,62 @@ class Menu_InGame_Decisions extends SliderMenu {
                     nElements.add(new MenuElement_Hover_v2_Element2(nData));
                     nData.clear();
 
-                    // 是否满足触发条件
-                    nData.add(new MenuElement_Hover_v2_Element_Type_Text(CFG.langManager.get("ConditionsMet") + ": ",
-                            CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE));
-                    nData.add(new MenuElement_Hover_v2_Element_Type_Text(
-                            isClickable ? CFG.langManager.get("Yes") : CFG.langManager.get("No")));
-                    nElements.add(new MenuElement_Hover_v2_Element2(nData));
-                    nData.clear();
+                    // == 触发时间范围 (直接显示日期区间，未设置则显示 ∞) ==
+                    Event_Date since = currentEvent.getEventDate_Since();
+                    Event_Date until = currentEvent.getEventDate_Until();
+                    boolean sinceDefault = (since.iEventYear == Event_Date.NOT_SET_UPED);
+                    boolean untilDefault = (until.iEventYear == Event_Date.NOT_SET_UPED);
+                    if (!sinceDefault || !untilDefault) {
+                        nData.add(new MenuElement_Hover_v2_Element_Type_Text(
+                                CFG.langManager.get("DateRange") + ": ",
+                                CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE));
+                        String sinceStr = sinceDefault ? "\u221e"
+                                : (since.iEventYear + "/" + since.iEventMonth + "/" + since.iEventDay);
+                        String untilStr = untilDefault ? "\u221e"
+                                : (until.iEventYear + "/" + until.iEventMonth + "/" + until.iEventDay);
+                        nData.add(new MenuElement_Hover_v2_Element_Type_Text(
+                                sinceStr + " ~ " + untilStr,
+                                dateRangeOk ? CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE : RED));
+                        nElements.add(new MenuElement_Hover_v2_Element2(nData));
+                        nData.clear();
+                    }
+
+                    // == 触发条件列表 (逐组、逐条显示，满足绿/不满足红) ==
+                    if (!currentEvent.lTriggers.isEmpty()) {
+                        nData.add(new MenuElement_Hover_v2_Element_Type_Text(
+                                "--- " + CFG.langManager.get("Conditions") + " ---",
+                                CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE));
+                        nElements.add(new MenuElement_Hover_v2_Element2(nData));
+                        nData.clear();
+
+                        for (int ti = 0; ti < currentEvent.lTriggers.size(); ti++) {
+                            Event_Trigger trigger = currentEvent.lTriggers.get(ti);
+                            boolean groupMet = trigger.getTriggerOut();
+                            String groupType = CFG.eventsManager.getEventTypeText(trigger.triggerType);
+                            // 触发组标题行
+                            nData.add(new MenuElement_Hover_v2_Element_Type_Text(
+                                    "[" + groupType + "]",
+                                    groupMet ? GREEN : RED));
+                            nElements.add(new MenuElement_Hover_v2_Element2(nData));
+                            nData.clear();
+
+                            // 该组内每个条件
+                            for (int ci = 0; ci < trigger.lConditions.size(); ci++) {
+                                Event_Conditions cond = trigger.lConditions.get(ci);
+                                boolean rawMet = cond.outCondition();
+                                boolean condMet = (cond.conditionType == Event_Type.NOT) ? !rawMet : rawMet;
+                                String condText = cond.getConditionText();
+                                if (condText == null || condText.isEmpty()) {
+                                    condText = CFG.eventsManager.getEventTypeText(cond.conditionType);
+                                }
+                                nData.add(new MenuElement_Hover_v2_Element_Type_Text(
+                                        "  " + condText,
+                                        condMet ? CFG.COLOR_BUTTON_GAME_TEXT_ACTIVE : RED));
+                                nElements.add(new MenuElement_Hover_v2_Element2(nData));
+                                nData.clear();
+                            }
+                        }
+                    }
 
                     this.menuElementHover = new MenuElement_Hover_v2(nElements);
                 }
@@ -246,6 +303,39 @@ class Menu_InGame_Decisions extends SliderMenu {
         return canShow;
     }
 
+    /**
+     * 判断当前游戏日期是否在该决议的允许触发时间范围 [Since, Until] 内。
+     * 逻辑与 EventsManager.checkEvents 中 Since 判定完全一致：
+     * - Since: 当前日期 >= eventDate_Since（只要到了那一天就算）
+     * - Until: 当前日期 <= eventDate_Until（9999999 表示无截止，始终满足）
+     */
+    private static boolean isInDateRange(Event_GameData ev) {
+        // ---- Since 检查：当前日期是否已到达 Since 日期 ----
+        Event_Date since = ev.getEventDate_Since();
+        boolean afterSince = since.iEventYear < Game_Calendar.currentYear
+                || (since.iEventYear == Game_Calendar.currentYear
+                        && since.iEventMonth < Game_Calendar.currentMonth)
+                || (since.iEventYear == Game_Calendar.currentYear
+                        && since.iEventMonth == Game_Calendar.currentMonth
+                        && since.iEventDay <= Game_Calendar.currentDay);
+        if (!afterSince) {
+            return false;
+        }
+
+        // ---- Until 检查：当前日期是否未超过 Until 日期（9999999 = 无上限）----
+        Event_Date until = ev.getEventDate_Until();
+        if (until.iEventYear == Event_Date.NOT_SET_UPED) {
+            return true; // 未设置截止日期，视为永远有效
+        }
+        boolean beforeUntil = until.iEventYear > Game_Calendar.currentYear
+                || (until.iEventYear == Game_Calendar.currentYear
+                        && until.iEventMonth > Game_Calendar.currentMonth)
+                || (until.iEventYear == Game_Calendar.currentYear
+                        && until.iEventMonth == Game_Calendar.currentMonth
+                        && until.iEventDay >= Game_Calendar.currentDay);
+        return beforeUntil;
+    }
+
     @Override
     protected void updateLanguage() {
     }
@@ -315,23 +405,12 @@ class Menu_InGame_Decisions extends SliderMenu {
 
         super.draw(oSB, iTranslateX, 1 + iTranslateY, sliderMenuIsActive);
 
-        // 每个回合只处理一次 CD 到期检测，避免每帧都刷新
+        // 每回合重建一次决议列表（保证时间范围/条件/CD全部实时更新）
+        // setVisibleInGame_Decisions(true) 会创建新对象并调用 setVisible(true)，
+        // 保持面板可见状态不变，同时刷新列表内容。
         if (lastCDCheckTurnID != Game_Calendar.TURN_ID) {
             lastCDCheckTurnID = Game_Calendar.TURN_ID;
-            int playerCivID2 = CFG.game.getPlayer(CFG.PLAYER_TURNID).getCivID();
-            for (int idx = 0; idx < CFG.eventsManager.getEventsSize(); idx++) {
-                Event_GameData ev = CFG.eventsManager.getEvent(idx);
-                if (!ev.isDecision || !ev.getRepeatable())
-                    continue;
-                if (ev.getCivID() > 0 && ev.getCivID() != playerCivID2)
-                    continue;
-                // 如果 CD 刚好到期，刷新面板
-                long turnsElapsed = Game_Calendar.TURN_ID - ev.lastTriggeredTurn;
-                if (turnsElapsed == ev.decisionCD) {
-                    CFG.menuManager.setVisibleInGame_Decisions(true);
-                    break;
-                }
-            }
+            CFG.menuManager.setVisibleInGame_Decisions(true);
         }
 
         // 绘制左右边界分隔线
